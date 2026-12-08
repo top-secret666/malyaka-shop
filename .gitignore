@@ -124,3 +124,8 @@ Shop/wwwroot/favicon-16.png
 Shop/wwwroot/favicon-32.png
 Shop/wwwroot/favicon-48.png
 Shop/wwwroot/favicon-64.png
+
+# Local API key notes (never commit)
+*.api-key.local
+.api-key.local
+

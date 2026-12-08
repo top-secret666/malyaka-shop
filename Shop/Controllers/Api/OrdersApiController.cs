@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Shop.Api.Dtos;
 using Shop.Api.Mapping;
@@ -14,6 +15,7 @@ namespace Shop.Controllers.Api
 {
     [ApiController]
     [Route("api/orders")]
+    [EnableRateLimiting("api")]
     [Produces("application/json")]
     public class OrdersApiController : ControllerBase
     {
@@ -24,8 +26,9 @@ namespace Shop.Controllers.Api
             _db = db;
         }
 
-        /// <summary>List orders (newest first).</summary>
+        /// <summary>List orders (newest first). Requires X-Api-Key.</summary>
         [HttpGet]
+        [ApiKey]
         public async Task<ActionResult<IEnumerable<OrderDto>>> GetAll()
         {
             var orders = await _db.Order
@@ -37,8 +40,9 @@ namespace Shop.Controllers.Api
             return Ok(orders.Select(ApiMapper.ToDto));
         }
 
-        /// <summary>Get order by id with line items.</summary>
+        /// <summary>Get order by id with line items. Requires X-Api-Key.</summary>
         [HttpGet("{id:int}")]
+        [ApiKey]
         public async Task<ActionResult<OrderDto>> GetById(int id)
         {
             var order = await _db.Order

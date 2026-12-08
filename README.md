@@ -74,8 +74,8 @@ It includes:
 - Orders with line items  
 - Search / filter / sort / pagination  
 - Analytics endpoint (`/api/stats`)  
-- `X-Api-Key` for write operations  
-- Rate limit: 60 requests / minute  
+- `X-Api-Key` for orders and mutating endpoints  
+- Rate limit on `/api/*` only (60 req/min)  
 
 ---
 
@@ -87,20 +87,22 @@ Docs UI: [malyaka-shop.fly.dev/swagger](https://malyaka-shop.fly.dev/swagger)
 |----------|---------|-------------|
 | `/api/products` | GET, POST, PUT, DELETE | Catalog + filters & pagination |
 | `/api/categories` | GET, POST, PUT | Categories + products by category |
-| `/api/orders` | GET, POST | Orders with items |
+| `/api/orders` | GET, POST | Orders with items (**API key required**) |
 | `/api/stats` | GET | Counts, revenue, favourites |
 
-Write methods require:
+Protected endpoints need header `X-Api-Key`.  
+Server reads the key from environment variable **`MALYAKA_API_KEY`** (not committed to the repo).
 
-```http
-X-Api-Key: malyaka-dev-key
-```
+Local development: set the variable, or use `appsettings.Development.json` → `ApiSettings:ApiKey`.
 
 ```bash
-# Products (available, sorted by price)
-curl "https://malyaka-shop.fly.dev/api/products?available=true&sortBy=price&sortDir=desc&page=1&pageSize=5"
+# Windows PowerShell
+$env:MALYAKA_API_KEY = "your-secret"
 
-# Stats
+# Products (Cyrillic search + filters)
+curl "https://malyaka-shop.fly.dev/api/products?search=мастихин&page=1&pageSize=5"
+
+# Stats (public)
 curl "https://malyaka-shop.fly.dev/api/stats"
 ```
 

@@ -30,7 +30,7 @@ namespace Shop.Api.Dtos
         [StringLength(300)]
         public string ImageUrl { get; set; }
 
-        [Range(0, 100000)]
+        [Range(0, 65535)]
         public int Price { get; set; }
 
         public bool IsFavourite { get; set; }

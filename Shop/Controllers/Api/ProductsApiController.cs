@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Shop.Api.Dtos;
 using Shop.Api.Mapping;
@@ -6,6 +7,7 @@ using Shop.Api.Security;
 using Shop.Data;
 using Shop.Data.Models;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -13,6 +15,7 @@ namespace Shop.Controllers.Api
 {
     [ApiController]
     [Route("api/products")]
+    [EnableRateLimiting("api")]
     [Produces("application/json")]
     public class ProductsApiController : ControllerBase
     {
@@ -34,11 +37,19 @@ namespace Shop.Controllers.Api
 
             if (!string.IsNullOrWhiteSpace(query.Search))
             {
-                var s = query.Search.Trim().ToLower();
-                q = q.Where(p =>
-                    p.name.ToLower().Contains(s) ||
-                    (p.shortDesc != null && p.shortDesc.ToLower().Contains(s)) ||
-                    (p.longDesc != null && p.longDesc.ToLower().Contains(s)));
+                // SQLite lower() is ASCII-only — Cyrillic search must be culture-aware on the client.
+                var s = query.Search.Trim();
+                var matchedIds = (await _db.Painter
+                        .Select(p => new { p.id, p.name, p.shortDesc, p.longDesc })
+                        .ToListAsync())
+                    .Where(p =>
+                        (p.name?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                        (p.shortDesc?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                        (p.longDesc?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false))
+                    .Select(p => p.id)
+                    .ToHashSet();
+
+                q = q.Where(p => matchedIds.Contains(p.id));
             }
 
             if (query.CategoryId.HasValue)

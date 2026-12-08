@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Shop.Api.Dtos;
 using Shop.Api.Mapping;
@@ -13,6 +14,7 @@ namespace Shop.Controllers.Api
 {
     [ApiController]
     [Route("api/categories")]
+    [EnableRateLimiting("api")]
     [Produces("application/json")]
     public class CategoriesApiController : ControllerBase
     {

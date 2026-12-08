@@ -96,7 +96,7 @@ namespace Shop
 
                 c.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme
                 {
-                    Description = "API key for write operations. Example: malyaka-dev-key",
+                    Description = "API key from server env MALYAKA_API_KEY. Send as X-Api-Key header.",
                     Name = "X-Api-Key",
                     In = ParameterLocation.Header,
                     Type = SecuritySchemeType.ApiKey
@@ -151,7 +151,8 @@ namespace Shop
 
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapControllers().RequireRateLimiting("api");
+                // Rate limiting is applied only via [EnableRateLimiting("api")] on API controllers.
+                endpoints.MapControllers();
                 endpoints.MapControllerRoute(
                     name: "default",
                     pattern: "{controller=Home}/{action=Index}/{id?}");
