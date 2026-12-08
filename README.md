@@ -6,13 +6,18 @@
 
 <p align="center">
   <strong>Online store for art supplies</strong><br/>
-  ASP.NET Core · Entity Framework Core · SQL Server LocalDB
+  ASP.NET Core · Entity Framework Core · SQLite
 </p>
 
 <p align="center">
-  <img alt=".NET" src="https://img.shields.io/badge/.NET_Core-3.1-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" />
+  <a href="https://malyaka-shop.fly.dev/"><strong>🌐 Live demo</strong></a>
+</p>
+
+<p align="center">
+  <img alt=".NET" src="https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" />
   <img alt="MVC" src="https://img.shields.io/badge/ASP.NET-MVC-blue?style=for-the-badge" />
-  <img alt="SQL" src="https://img.shields.io/badge/SQL_Server-LocalDB-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" />
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" />
+  <img alt="Fly.io" src="https://img.shields.io/badge/Fly.io-purple?style=for-the-badge&logo=flydotio&logoColor=white" />
   <img alt="Project" src="https://img.shields.io/badge/Student_Project-2024-0ea5e9?style=for-the-badge" />
 </p>
 
@@ -57,8 +62,9 @@ Order form: name, address, phone, email.
 
 | Layer | Technologies |
 |------|--------------|
-| Backend | ASP.NET Core 3.1, MVC |
-| Data | Entity Framework Core 3.1, SQL Server LocalDB |
+| Backend | ASP.NET Core 8.0, MVC |
+| Data | Entity Framework Core 8, SQLite (LocalDB also supported) |
+| Hosting | [Fly.io](https://malyaka-shop.fly.dev/) |
 | Frontend | Razor Views, Bootstrap, custom CSS |
 | Architecture | Repository pattern, session-based shopping cart |
 
@@ -85,12 +91,17 @@ Order form: name, address, phone, email.
 
 ## Quick start
 
+### Live demo
+
+**https://malyaka-shop.fly.dev/**
+
+(Free Fly.io plan may sleep after idle — first open can take ~30–60s.)
+
 ### Requirements
 
-- [.NET SDK](https://dotnet.microsoft.com/download) (target framework: `netcoreapp3.1`)
-- [SQL Server LocalDB](https://learn.microsoft.com/sql/database-engine/configure-windows/sql-server-express-localdb)
+- [.NET SDK 8](https://dotnet.microsoft.com/download)
 
-### Run
+### Run locally
 
 ```bash
 cd Shop
@@ -98,25 +109,15 @@ dotnet restore
 dotnet run
 ```
 
-Open:
-
-- http://localhost:5000  
-- or https://localhost:5001 (HTTPS profile)
+Open http://localhost:5000
 
 ### Database
 
-```bash
-copy dbsettings.example.json dbsettings.json
-sqllocaldb start MSSQLLocalDB
+By default the app uses **SQLite** (`malyaka.db`). On startup it creates the schema and seeds products.
+
+```json
+"DefaultConnection": "Data Source=malyaka.db"
 ```
-
-Default connection string:
-
-```text
-Server=(localdb)\MSSQLLocalDB;Database=Shop;Trusted_Connection=True;MultipleActiveResultSets=true
-```
-
-On startup the app seeds initial categories and products if the database is empty.
 
 ---
 
