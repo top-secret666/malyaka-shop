@@ -135,3 +135,8 @@ Shop/wwwroot/favicon-64.png
 ~$*
 
 
+
+*.db
+*.db-shm
+*.db-wal
+
