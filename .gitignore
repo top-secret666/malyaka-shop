@@ -133,3 +133,6 @@ Shop/wwwroot/favicon-64.png
 *.tmp
 *.temp
 ~$*
+
+Shop/wwwroot/favicon.gif
+
