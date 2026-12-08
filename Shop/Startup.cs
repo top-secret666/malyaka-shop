@@ -1,15 +1,20 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.OpenApi.Models;
 using Shop.Data;
 using Shop.Data.interfaces;
 using Shop.Data.Models;
 using Shop.Data.Repository;
 using System;
+using System.IO;
+using System.Reflection;
+using System.Threading.RateLimiting;
 
 namespace Shop
 {
@@ -24,6 +29,7 @@ namespace Shop
             _confsting = new ConfigurationBuilder()
                 .SetBasePath(hostEnv.ContentRootPath)
                 .AddJsonFile("dbsettings.json", optional: true)
+                .AddJsonFile("appsettings.json", optional: true)
                 .AddEnvironmentVariables()
                 .Build();
         }
@@ -53,9 +59,68 @@ namespace Shop
 
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddScoped(sp => ShopPaintert.GetPaintert(sp));
-            services.AddMvc(options => options.EnableEndpointRouting = false);
+            services.AddControllersWithViews();
             services.AddMemoryCache();
             services.AddSession();
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("ApiCors", policy =>
+                    policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+            });
+
+            services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                options.AddFixedWindowLimiter("api", limiter =>
+                {
+                    limiter.PermitLimit = 60;
+                    limiter.Window = TimeSpan.FromMinutes(1);
+                    limiter.QueueLimit = 0;
+                });
+            });
+
+            services.AddEndpointsApiExplorer();
+            services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "MALYAKA Shop API",
+                    Version = "v1",
+                    Description = "REST API for products, categories, orders and shop statistics."
+                });
+
+                c.DocInclusionPredicate((_, api) =>
+                    api.RelativePath != null &&
+                    api.RelativePath.StartsWith("api/", StringComparison.OrdinalIgnoreCase));
+
+                c.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme
+                {
+                    Description = "API key for write operations. Example: malyaka-dev-key",
+                    Name = "X-Api-Key",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.ApiKey
+                });
+
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "ApiKey"
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
+
+                var xml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
+                if (File.Exists(xml))
+                    c.IncludeXmlComments(xml);
+            });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
@@ -71,13 +136,28 @@ namespace Shop
 
             app.UseStatusCodePages();
             app.UseStaticFiles();
-            app.UseSession();
-            app.UseMvc(routes =>
+
+            app.UseSwagger();
+            app.UseSwaggerUI(c =>
             {
-                routes.MapRoute(name: "default", template: "{controller=Home}/{action=Index}/{id?}");
-                routes.MapRoute(
+                c.SwaggerEndpoint("/swagger/v1/swagger.json", "MALYAKA API v1");
+                c.DocumentTitle = "MALYAKA API";
+            });
+
+            app.UseRouting();
+            app.UseCors("ApiCors");
+            app.UseRateLimiter();
+            app.UseSession();
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers().RequireRateLimiting("api");
+                endpoints.MapControllerRoute(
+                    name: "default",
+                    pattern: "{controller=Home}/{action=Index}/{id?}");
+                endpoints.MapControllerRoute(
                     name: "CategoryFilter",
-                    template: "Painter/{action}/{category?}",
+                    pattern: "Painter/{action}/{category?}",
                     defaults: new { Controller = "Painter", action = "List" });
             });
 

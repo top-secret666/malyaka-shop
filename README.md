@@ -62,11 +62,12 @@ Order form: name, address, phone, email.
 
 | Layer | Technologies |
 |------|--------------|
-| Backend | ASP.NET Core 8.0, MVC |
+| Backend | ASP.NET Core 8.0, MVC + REST API |
 | Data | Entity Framework Core 8, SQLite (LocalDB also supported) |
+| API docs | Swagger / OpenAPI (`/swagger`) |
 | Hosting | [Fly.io](https://malyaka-shop.fly.dev/) |
 | Frontend | Razor Views, Bootstrap, custom CSS |
-| Architecture | Repository pattern, session-based shopping cart |
+| Architecture | Repository pattern, DTOs, session cart |
 
 ---
 
@@ -78,7 +79,8 @@ Order form: name, address, phone, email.
 ├── .gitignore
 ├── docs/screenshots/
 └── Shop/
-    ├── Controllers/       # Home, Painters, Order, ShopPaintert
+    ├── Controllers/       # MVC + Controllers/Api (REST)
+    ├── Api/               # DTOs, mapping, API key filter
     ├── Data/              # DbContext, models, repositories, migrations
     ├── Views/
     ├── ViewModels/
@@ -86,6 +88,50 @@ Order form: name, address, phone, email.
     ├── dbsettings.json
     └── dbsettings.example.json
 ```
+
+---
+
+## REST API
+
+Interactive docs: **[/swagger](https://malyaka-shop.fly.dev/swagger)** (also `http://localhost:5000/swagger` locally)
+
+| Resource | Methods | Notes |
+|----------|---------|--------|
+| `/api/products` | GET, GET/{id}, POST, PUT, DELETE | Search, filters, sort, pagination |
+| `/api/categories` | GET, GET/{id}, GET/{id}/products, POST, PUT | Includes product counts |
+| `/api/orders` | GET, GET/{id}, POST | Create order with line items |
+| `/api/stats` | GET | Analytics: counts, revenue, favourites |
+
+Write endpoints (POST/PUT/DELETE) require header:
+
+```http
+X-Api-Key: malyaka-dev-key
+```
+
+Examples:
+
+```bash
+# Paginated products (available only, sort by price)
+curl "https://malyaka-shop.fly.dev/api/products?available=true&sortBy=price&sortDir=desc&page=1&pageSize=5"
+
+# Stats
+curl "https://malyaka-shop.fly.dev/api/stats"
+
+# Create order
+curl -X POST "https://malyaka-shop.fly.dev/api/orders" \
+  -H "Content-Type: application/json" \
+  -H "X-Api-Key: malyaka-dev-key" \
+  -d "{\"name\":\"Anna\",\"surname\":\"Ivanova\",\"address\":\"Minsk\",\"phone\":\"+375291112233\",\"email\":\"anna@example.com\",\"items\":[{\"productId\":1,\"quantity\":2}]}"
+```
+
+**Resume-friendly highlights**
+
+- REST API with Swagger/OpenAPI documentation  
+- DTO layer + validation for API contracts  
+- Filtering, sorting and pagination on products  
+- API key protection for mutating endpoints  
+- Built-in rate limiting (60 req/min)  
+- Shop analytics endpoint (`/api/stats`)
 
 ---
 
@@ -140,6 +186,7 @@ By default the app uses **SQLite** (`malyaka.db`). On startup it creates the sch
 - Category catalog with product cards  
 - Session-based shopping cart  
 - Order checkout saved to the database  
+- REST API + Swagger UI  
 - Seed data on first run  
 - Responsive Bootstrap layout  
 - Custom favicon / logo GIF  
