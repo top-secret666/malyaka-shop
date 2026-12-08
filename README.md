@@ -151,6 +151,8 @@ By default the app uses **SQLite** (`malyaka.db`). On startup it creates the sch
 Student project · introductory practice **2024**
 
 ---
+<img width="1400" height="600" alt="1546282789_snowing pixel art gif" src="https://github.com/user-attachments/assets/4e85a65a-c855-4391-815a-b872420307b7" />
+
 
 <p align="center">
   <sub>Made with love for art and clean code</sub>
