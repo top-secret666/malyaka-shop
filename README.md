@@ -5,161 +5,120 @@
 <h1 align="center">MALYAKA</h1>
 
 <p align="center">
-  <strong>Online store for art supplies</strong><br/>
-  ASP.NET Core · Entity Framework Core · SQLite
+  <strong>Art supplies e-commerce</strong><br/>
+  ASP.NET Core 8 · MVC + REST API · EF Core · SQLite · Swagger
 </p>
 
 <p align="center">
-  <a href="https://malyaka-shop.fly.dev/"><strong>🌐 Live demo</strong></a>
+  <a href="https://malyaka-shop.fly.dev/"><strong>Live demo</strong></a>
+  ·
+  <a href="https://malyaka-shop.fly.dev/swagger"><strong>Swagger</strong></a>
+  ·
+  <a href="https://github.com/top-secret666/malyaka-shop"><strong>Source</strong></a>
 </p>
 
 <p align="center">
   <img alt=".NET" src="https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" />
-  <img alt="MVC" src="https://img.shields.io/badge/ASP.NET-MVC-blue?style=for-the-badge" />
+  <img alt="REST" src="https://img.shields.io/badge/REST_API-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" />
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" />
   <img alt="Fly.io" src="https://img.shields.io/badge/Fly.io-purple?style=for-the-badge&logo=flydotio&logoColor=white" />
-  <img alt="Project" src="https://img.shields.io/badge/Student_Project-2024-0ea5e9?style=for-the-badge" />
 </p>
 
 ---
 
 ## About
 
-**MALYAKA** (МАЛЯКА) is a student e-commerce web app for artists: markers, paints, brushes, sculpture and modeling materials.
+**MALYAKA** (МАЛЯКА) is a student portfolio project: an online shop for artists (markers, paints, brushes, sculpture materials).
 
-Users can:
+It includes:
 
-- browse featured products on the home page;
-- filter the catalog by category;
-- add items to the cart;
-- place an order.
+- a classic **MVC storefront** (catalog, cart, checkout);
+- a **REST API** with Swagger for products, categories, orders and stats.
+
+> Live demo runs on Fly.io free tier — after idle time the first request may take 30–60 seconds.
 
 ---
 
 ## Screenshots
 
-### Catalog — Graphics
-
-Shows the product grid, Starry Night theme, and category navigation.
-
-![Catalog — Graphics](docs/screenshots/catalog-graphics.png)
-
-### Catalog — Sculpture & Modeling
-
-Another category view with plaster models and sculpting clay.
-
-![Catalog — Sculpture](docs/screenshots/catalog-sculpture.png)
-
-### Checkout
-
-Order form: name, address, phone, email.
-
-![Checkout](docs/screenshots/checkout.jpg)
+| Catalog — Graphics | Catalog — Sculpture | Checkout |
+|:---:|:---:|:---:|
+| ![Graphics](docs/screenshots/catalog-graphics.png) | ![Sculpture](docs/screenshots/catalog-sculpture.png) | ![Checkout](docs/screenshots/checkout.jpg) |
 
 ---
 
 ## Tech stack
 
-| Layer | Technologies |
-|------|--------------|
-| Backend | ASP.NET Core 8.0, MVC + REST API |
-| Data | Entity Framework Core 8, SQLite (LocalDB also supported) |
-| API docs | Swagger / OpenAPI (`/swagger`) |
-| Hosting | [Fly.io](https://malyaka-shop.fly.dev/) |
-| Frontend | Razor Views, Bootstrap, custom CSS |
-| Architecture | Repository pattern, DTOs, session cart |
+| Layer | Stack |
+|------|--------|
+| Web UI | ASP.NET Core MVC, Razor, Bootstrap |
+| API | REST + Swagger/OpenAPI |
+| Data | Entity Framework Core 8, SQLite |
+| Cross-cutting | DTOs, validation, API key, rate limiting |
+| Hosting | Fly.io (`malyaka-shop.fly.dev`) |
 
 ---
 
-## Project structure
+## Features
 
-```text
-├── painter_Shop.sln
-├── README.md
-├── .gitignore
-├── docs/screenshots/
-└── Shop/
-    ├── Controllers/       # MVC + Controllers/Api (REST)
-    ├── Api/               # DTOs, mapping, API key filter
-    ├── Data/              # DbContext, models, repositories, migrations
-    ├── Views/
-    ├── ViewModels/
-    ├── wwwroot/           # css, js, img, favicon
-    ├── dbsettings.json
-    └── dbsettings.example.json
-```
+**Storefront**
+
+- Category catalog and product cards  
+- Session-based shopping cart  
+- Order checkout persisted in DB  
+- Seed data on first run  
+
+**REST API**
+
+- CRUD-style endpoints for products & categories  
+- Orders with line items  
+- Search / filter / sort / pagination  
+- Analytics endpoint (`/api/stats`)  
+- `X-Api-Key` for write operations  
+- Rate limit: 60 requests / minute  
 
 ---
 
 ## REST API
 
-Interactive docs: **[/swagger](https://malyaka-shop.fly.dev/swagger)** (also `http://localhost:5000/swagger` locally)
+Docs UI: [malyaka-shop.fly.dev/swagger](https://malyaka-shop.fly.dev/swagger)
 
-| Resource | Methods | Notes |
-|----------|---------|--------|
-| `/api/products` | GET, GET/{id}, POST, PUT, DELETE | Search, filters, sort, pagination |
-| `/api/categories` | GET, GET/{id}, GET/{id}/products, POST, PUT | Includes product counts |
-| `/api/orders` | GET, GET/{id}, POST | Create order with line items |
-| `/api/stats` | GET | Analytics: counts, revenue, favourites |
+| Endpoint | Methods | Description |
+|----------|---------|-------------|
+| `/api/products` | GET, POST, PUT, DELETE | Catalog + filters & pagination |
+| `/api/categories` | GET, POST, PUT | Categories + products by category |
+| `/api/orders` | GET, POST | Orders with items |
+| `/api/stats` | GET | Counts, revenue, favourites |
 
-Write endpoints (POST/PUT/DELETE) require header:
+Write methods require:
 
 ```http
 X-Api-Key: malyaka-dev-key
 ```
 
-Examples:
-
 ```bash
-# Paginated products (available only, sort by price)
+# Products (available, sorted by price)
 curl "https://malyaka-shop.fly.dev/api/products?available=true&sortBy=price&sortDir=desc&page=1&pageSize=5"
 
 # Stats
 curl "https://malyaka-shop.fly.dev/api/stats"
-
-# Create order
-curl -X POST "https://malyaka-shop.fly.dev/api/orders" \
-  -H "Content-Type: application/json" \
-  -H "X-Api-Key: malyaka-dev-key" \
-  -d "{\"name\":\"Anna\",\"surname\":\"Ivanova\",\"address\":\"Minsk\",\"phone\":\"+375291112233\",\"email\":\"anna@example.com\",\"items\":[{\"productId\":1,\"quantity\":2}]}"
 ```
-
-**Resume-friendly highlights**
-
-- REST API with Swagger/OpenAPI documentation  
-- DTO layer + validation for API contracts  
-- Filtering, sorting and pagination on products  
-- API key protection for mutating endpoints  
-- Built-in rate limiting (60 req/min)  
-- Shop analytics endpoint (`/api/stats`)
 
 ---
 
 ## Quick start
 
-### Live demo
-
-**https://malyaka-shop.fly.dev/**
-
-(Free Fly.io plan may sleep after idle — first open can take ~30–60s.)
-
-### Requirements
-
-- [.NET SDK 8](https://dotnet.microsoft.com/download)
-
-### Run locally
-
 ```bash
-cd Shop
+git clone https://github.com/top-secret666/malyaka-shop.git
+cd malyaka-shop/Shop
 dotnet restore
 dotnet run
 ```
 
-Open http://localhost:5000
+- Store: http://localhost:5000  
+- Swagger: http://localhost:5000/swagger  
 
-### Database
-
-By default the app uses **SQLite** (`malyaka.db`). On startup it creates the schema and seeds products.
+Database defaults to SQLite (`malyaka.db`). Schema + seed run on startup.
 
 ```json
 "DefaultConnection": "Data Source=malyaka.db"
@@ -167,40 +126,41 @@ By default the app uses **SQLite** (`malyaka.db`). On startup it creates the sch
 
 ---
 
-## Main pages
+## Project structure
 
-| Page | URL | Description |
-|------|-----|-------------|
-| Home | `/` | Featured products |
-| Graphics | `/Painters/List/graphics` | Markers, pastels, etc. |
-| Brushes | `/Painters/List/brush` | Brushes and tools |
-| Paints | `/Painters/List/paints` | Paints |
-| Sculpture | `/Painters/List/gypsum` | Sculpture and modeling |
-| Cart | `/ShopPaintert/` | Shopping cart |
-| Checkout | `/Order/Checkout` | Place an order |
+```text
+├── painter_Shop.sln
+├── Dockerfile / fly.toml
+├── docs/screenshots/
+└── Shop/
+    ├── Controllers/        # MVC pages
+    ├── Controllers/Api/    # REST endpoints
+    ├── Api/                # DTOs, mapping, API key filter
+    ├── Data/               # EF Core, models, repositories
+    ├── Views/ · ViewModels/
+    └── wwwroot/            # static assets
+```
 
 ---
 
-## Features
+## Store pages
 
-- Category catalog with product cards  
-- Session-based shopping cart  
-- Order checkout saved to the database  
-- REST API + Swagger UI  
-- Seed data on first run  
-- Responsive Bootstrap layout  
-- Custom favicon / logo GIF  
+| Page | URL |
+|------|-----|
+| Home | `/` |
+| Graphics | `/Painters/List/graphics` |
+| Brushes | `/Painters/List/brush` |
+| Paints | `/Painters/List/paints` |
+| Sculpture | `/Painters/List/gypsum` |
+| Cart | `/ShopPaintert/` |
+| Checkout | `/Order/Checkout` |
 
 ---
 
 ## Author
 
-Student project · introductory practice **2024**
-
----
-<img width="1400" height="600" alt="1546282789_snowing pixel art gif" src="https://github.com/user-attachments/assets/4e85a65a-c855-4391-815a-b872420307b7" />
-
+Student project · introductory practice **2024** · portfolio / .NET junior
 
 <p align="center">
-  <sub>Made with love for art and clean code</sub>
+  <sub>Made for learning, demos and clean commit history</sub>
 </p>
