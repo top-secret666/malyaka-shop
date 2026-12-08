@@ -1,0 +1,10 @@
+﻿@model HomeViewModel
+<h1>Лучшие товары</h1>
+<div class="row mt-5 mb-2">
+    @{
+        foreach (Painter painter in Model.favPainters)
+        {
+            @Html.Partial("AllPainters", painter)
+        }
+    }
+</div>

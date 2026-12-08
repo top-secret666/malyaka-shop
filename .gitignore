@@ -1,0 +1,135 @@
+############################
+# .NET / ASP.NET Core
+############################
+bin/
+obj/
+out/
+publish/
+artifacts/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.ilk
+*.meta
+*.obj
+*.iobj
+*.ipdb
+*.pgc
+*.pgd
+*.rsp
+*.sbr
+*.tlb
+*.tli
+*.tlh
+*.tmp
+*.tmp_proj
+*.log
+*.vspscc
+*.vssscc
+*.pidb
+*.svclog
+*.scc
+
+# User-specific / IDE
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.rsuser
+*.userprefs
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ASP.NET secret store / local env
+**/secrets.json
+**/appsettings.*.local.json
+**/dbsettings.local.json
+.env
+.env.*
+!.env.example
+
+# EF Core
+*.db
+*.db-shm
+*.db-wal
+
+############################
+# Visual Studio / VS Code / Rider
+############################
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+.idea/
+*.DotSettings.user
+
+# MSTest / NCrunch / coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.coverage
+*.coveragexml
+*.trx
+_NCrunch_*
+.*crunch*.local.xml
+
+# Publish profiles (often machine-specific)
+**/Properties/PublishProfiles/*.pubxml.user
+
+############################
+# OS junk
+############################
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+############################
+# Project-specific
+############################
+# Local DB dumps / backups
+*.bak
+*.mdf
+*.ldf
+*.ndf
+
+# Generated favicon size variants (keep main favicon.* in repo)
+Shop/wwwroot/favicon-16.png
+Shop/wwwroot/favicon-32.png
+Shop/wwwroot/favicon-48.png
+Shop/wwwroot/favicon-64.png
+
+# Temporary / agent tools
+*.tmp
+*.temp
+~$*

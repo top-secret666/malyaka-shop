@@ -1,0 +1,49 @@
+﻿body {
+    font-family: 'Open Sans', sans-serif;
+    background-image: url('fonn.png');
+}
+body {
+    font-family: var(--bs-body-font-family);
+    font-size: var(--bs-body-font-size);
+    font-weight: var(--bs-body-font-weight);
+    line-height: var(--bs-body-line-height);
+    color: #fff;
+    text-align: var(--bs-body-text-align);
+    -webkit-text-size-adjust: 100%;
+    --bs-body-font-size: 1.5rem;
+    --bs-body-font-weight: 999;
+    --bs-body-line-height: 1.5;
+    --bs-body-color: #fff;
+    --bs-body-bg: #fff;
+}
+.btn-success {
+    font-size: 2rem;
+    color: #7c00ff;
+    background-color: #05adad;
+    border-color: #198754;
+}
+.btn-danger {
+    font-size: 2rem;
+    color: #dc3545;
+    background-color: #ffc107;
+    border-color: #664d03;
+}
+.text-danger {
+    --bs-text-opacity: 1;
+    color: #69d7ee !important;
+}
+.navbar-light .navbar-nav .nav-link {
+    color: rgb(138 211 215);
+}
+.text-muted {
+    --bs-text-opacity: 1;
+    color: #8aa2d7 !important;
+}
+a {
+    color: #8461d2;
+    text-decoration: underline;
+}
+
+    .h2, h2 {
+        font-size: 50rem
+    }

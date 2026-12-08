@@ -1,0 +1,12 @@
+﻿@model ShopPaintertViewModel
+<div class="container" mt-5>
+    @foreach (var el in Model.shopPaintert.listShopItems)
+    {
+        <div class="alert alert-warning mt-3">
+            <b>Товар:</b>@el.painter.name<br />
+            <b>Цена:</b>@el.painter.price.ToString("c")
+        </div>
+    }
+    <hr/>
+    <a class="btn btn-danger mb-5" asp-controller="Order" asp-action="Checkout">Оплатить</a>
+</div>

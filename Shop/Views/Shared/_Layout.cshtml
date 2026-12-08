@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - МАЛЯКА</title>
+    <link rel="icon" href="~/favicon.ico?v=5" /><link rel="icon" href="~/favicon.png?v=5" type="image/png" />
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/Style.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqk1w27a+bRZTeqghG1BAWHmhG+fZUlc/paPoC/yjS+30V+smGbvfWBGHQ2uTh+K+s/mPWU==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <header class="bg-light">
+        <nav class="navbar navbar-expand-lg navbar-light container py-3">
+            <a class="navbar-brand" href="/">
+                <img src="~/img/logo.gif" alt="МАЛЯКА" width="50" height="50">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Главная</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Товары
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/Painters/List/graphics">Графика</a></li>
+                            <li><a class="dropdown-item" href="/Painters/List/brush">Кисти и Инструменты</a></li>
+                            <li><a class="dropdown-item" href="/Painters/List/paints">Краски</a></li>
+                            <li><a class="dropdown-item" href="/Painters/List/gypsum">Скульптура и Лепка</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/ShopPaintert/">Корзина</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="py-5">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="bg-light py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <p class="text-muted mb-0">&copy; 1999–2024 Все права защищены  · <a href="#">Соглашение</a></p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <a href="#" class="text-muted">Вернуться наверх</a>
+                </div>
+                <div class="col-md-4 text-end">
+                    <ul class="list-inline">
+                        <li class="list-inline-item"><a href="#" class="text-muted"><i class="fab fa-facebook-f"></i></a></li>
+                        <li class="list-inline-item"><a href="#" class="text-muted"><i class="fab fa-instagram"></i></a></li>
+                        <li class="list-inline-item"><a href="#" class="text-muted"><i class="fab fa-vk"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/bootstrap.min.js"></script>
+</body>
+</html>
