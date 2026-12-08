@@ -35,7 +35,8 @@ namespace Shop.Api.Mapping
                 {
                     ProductId = d.PainterID,
                     ProductName = d.painter?.name,
-                    Price = d.price
+                    UnitPrice = d.price,
+                    Quantity = d.quantity < 1 ? 1 : d.quantity
                 })
                 .ToList();
 
@@ -48,7 +49,7 @@ namespace Shop.Api.Mapping
                 Phone = o.phone,
                 Email = o.email,
                 OrderTime = o.orderTime,
-                Total = items.Sum(i => i.Price),
+                Total = items.Sum(i => i.LineTotal),
                 Items = items
             };
         }

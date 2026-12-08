@@ -1,23 +1,34 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Shop.Data.Sqlite;
 using Shop.Data.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Shop.Data
 {
-    //класс для работы с базами данных
-        public class AppDBContent : DbContext
-    {//конструктор по умолчанию вызывает базовый конструктор
+    public class AppDBContent : DbContext
+    {
         public AppDBContent(DbContextOptions<AppDBContent> options) : base(options)
         {
         }
-        //первая функция получает все товары в магазине, вторая все категории
-        public DbSet<Painter> Painter {  get; set; }
+
+        public DbSet<Painter> Painter { get; set; }
         public DbSet<Category> Category { get; set; }
         public DbSet<ShopPaintertItem> ShopPaintertItem { get; set; }
         public DbSet<Order> Order { get; set; }
         public DbSet<OrderDetail> OrderDetail { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            var lowerU = typeof(SqliteFunctions).GetMethod(nameof(SqliteFunctions.LowerU));
+            if (lowerU != null)
+            {
+                modelBuilder.HasDbFunction(lowerU).HasName("lower_u");
+            }
+
+            modelBuilder.Entity<OrderDetail>()
+                .Property(d => d.quantity)
+                .HasDefaultValue(1);
+        }
     }
 }

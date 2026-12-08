@@ -8,7 +8,9 @@ namespace Shop.Api.Dtos
     {
         public int ProductId { get; set; }
         public string ProductName { get; set; }
-        public long Price { get; set; }
+        public long UnitPrice { get; set; }
+        public int Quantity { get; set; }
+        public long LineTotal => UnitPrice * Quantity;
     }
 
     public class OrderDto
@@ -52,5 +54,11 @@ namespace Shop.Api.Dtos
 
         [Required, MinLength(1)]
         public List<OrderItemCreateDto> Items { get; set; }
+    }
+
+    public class OrderQuery
+    {
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
     }
 }

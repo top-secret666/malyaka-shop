@@ -7,14 +7,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
+using Shop.Api.Swagger;
 using Shop.Data;
 using Shop.Data.interfaces;
 using Shop.Data.Models;
 using Shop.Data.Repository;
+using Shop.Data.Sqlite;
 using System;
 using System.IO;
 using System.Reflection;
 using System.Threading.RateLimiting;
+using System.Threading.Tasks;
 
 namespace Shop
 {
@@ -39,13 +42,16 @@ namespace Shop
             var connectionString = _confsting.GetConnectionString("DefaultConnection")
                 ?? "Data Source=malyaka.db";
 
+            var useSqlite = connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase)
+                || connectionString.Contains(".db", StringComparison.OrdinalIgnoreCase)
+                || connectionString.StartsWith("Filename=", StringComparison.OrdinalIgnoreCase);
+
             services.AddDbContext<AppDBContent>(options =>
             {
-                if (connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase)
-                    || connectionString.Contains(".db", StringComparison.OrdinalIgnoreCase)
-                    || connectionString.StartsWith("Filename=", StringComparison.OrdinalIgnoreCase))
+                if (useSqlite)
                 {
                     options.UseSqlite(connectionString);
+                    options.AddInterceptors(new SqliteUnicodeConnectionInterceptor());
                 }
                 else
                 {
@@ -66,18 +72,27 @@ namespace Shop
             services.AddCors(options =>
             {
                 options.AddPolicy("ApiCors", policy =>
-                    policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+                    policy.WithOrigins(
+                            "https://malyaka-shop.fly.dev",
+                            "http://localhost:5000",
+                            "https://localhost:5001",
+                            "http://localhost:5090")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod());
             });
 
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-                options.AddFixedWindowLimiter("api", limiter =>
-                {
-                    limiter.PermitLimit = 60;
-                    limiter.Window = TimeSpan.FromMinutes(1);
-                    limiter.QueueLimit = 0;
-                });
+                options.AddPolicy("api", httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 60,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0
+                        }));
             });
 
             services.AddEndpointsApiExplorer();
@@ -96,26 +111,14 @@ namespace Shop
 
                 c.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme
                 {
-                    Description = "API key from server env MALYAKA_API_KEY. Send as X-Api-Key header.",
+                    Description = "Required only for protected endpoints. Value from env MALYAKA_API_KEY.",
                     Name = "X-Api-Key",
                     In = ParameterLocation.Header,
                     Type = SecuritySchemeType.ApiKey
                 });
 
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "ApiKey"
-                            }
-                        },
-                        Array.Empty<string>()
-                    }
-                });
+                // Do not require key globally — only on [ApiKey] actions.
+                c.OperationFilter<ApiKeyOperationFilter>();
 
                 var xml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
                 if (File.Exists(xml))
@@ -151,7 +154,6 @@ namespace Shop
 
             app.UseEndpoints(endpoints =>
             {
-                // Rate limiting is applied only via [EnableRateLimiting("api")] on API controllers.
                 endpoints.MapControllers();
                 endpoints.MapControllerRoute(
                     name: "default",
@@ -166,6 +168,7 @@ namespace Shop
             {
                 var content = scope.ServiceProvider.GetRequiredService<AppDBContent>();
                 content.Database.EnsureCreated();
+                DbSchemaFixes.EnsureOrderDetailQuantityAsync(content).GetAwaiter().GetResult();
                 DBobjects.Initial(content);
             }
         }

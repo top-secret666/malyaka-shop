@@ -72,10 +72,12 @@ It includes:
 
 - CRUD-style endpoints for products & categories  
 - Orders with line items  
-- Search / filter / sort / pagination  
+- Search / filter / sort / pagination (Cyrillic search runs in SQLite via `lower_u`)  
+- Orders: pagination + one line per product with `quantity`  
 - Analytics endpoint (`/api/stats`)  
-- `X-Api-Key` for orders and mutating endpoints  
-- Rate limit on `/api/*` only (60 req/min)  
+- `X-Api-Key` only on protected endpoints (Swagger marks the same)  
+- Rate limit on `/api/*` only, **per client IP** (60 req/min)  
+- CORS limited to the shop origin + localhost  
 
 ---
 
@@ -87,7 +89,7 @@ Docs UI: [malyaka-shop.fly.dev/swagger](https://malyaka-shop.fly.dev/swagger)
 |----------|---------|-------------|
 | `/api/products` | GET, POST, PUT, DELETE | Catalog + filters & pagination |
 | `/api/categories` | GET, POST, PUT | Categories + products by category |
-| `/api/orders` | GET, POST | Orders with items (**API key required**) |
+| `/api/orders` | GET, POST | Orders with items + pagination (**API key**) |
 | `/api/stats` | GET | Counts, revenue, favourites |
 
 Protected endpoints need header `X-Api-Key`.  

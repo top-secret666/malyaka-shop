@@ -30,7 +30,7 @@ namespace Shop.Controllers.Api
             var productsAvailable = await _db.Painter.CountAsync(p => p.available);
             var categoriesTotal = await _db.Category.CountAsync();
             var ordersTotal = await _db.Order.CountAsync();
-            var revenue = await _db.OrderDetail.SumAsync(d => (long?)d.price) ?? 0;
+            var revenue = await _db.OrderDetail.SumAsync(d => (long?)(d.price * d.quantity)) ?? 0;
 
             var byCategory = await _db.Category
                 .Select(c => new CategoryStatDto

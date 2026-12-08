@@ -20,17 +20,26 @@ namespace Shop.Data.Repository
         {
             order.orderTime = DateTime.Now;
             appDBContent.Order.Add(order);
-            var items = shopCart.listShopItems;
-            foreach (var el in items)
-            {
-                var orderDetail = new OrderDetail()
+
+            // One OrderDetail row per product; quantity = how many times it was in the cart.
+            var lines = shopCart.listShopItems
+                .GroupBy(el => el.painter.id)
+                .Select(g => new
                 {
-                    PainterID = el.painter.id,
+                    Painter = g.First().painter,
+                    Quantity = g.Count()
+                });
+
+            foreach (var line in lines)
+            {
+                appDBContent.OrderDetail.Add(new OrderDetail
+                {
+                    PainterID = line.Painter.id,
                     orderID = order.id,
-                    price = el.painter.price,
+                    price = line.Painter.price,
+                    quantity = line.Quantity,
                     order = order
-                };
-                appDBContent.OrderDetail.Add(orderDetail);
+                });
             }
             appDBContent.SaveChanges();
         }

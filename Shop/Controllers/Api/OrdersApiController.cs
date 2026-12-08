@@ -7,7 +7,6 @@ using Shop.Api.Security;
 using Shop.Data;
 using Shop.Data.Models;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -26,18 +25,33 @@ namespace Shop.Controllers.Api
             _db = db;
         }
 
-        /// <summary>List orders (newest first). Requires X-Api-Key.</summary>
+        /// <summary>List orders with pagination (newest first). Requires X-Api-Key.</summary>
         [HttpGet]
         [ApiKey]
-        public async Task<ActionResult<IEnumerable<OrderDto>>> GetAll()
+        public async Task<ActionResult<PagedResult<OrderDto>>> GetAll([FromQuery] OrderQuery query)
         {
-            var orders = await _db.Order
+            query.Page = query.Page < 1 ? 1 : query.Page;
+            query.PageSize = query.PageSize is < 1 or > 50 ? 10 : query.PageSize;
+
+            var q = _db.Order
                 .Include(o => o.orderDetails)
                     .ThenInclude(d => d.painter)
-                .OrderByDescending(o => o.orderTime)
+                .OrderByDescending(o => o.orderTime);
+
+            var total = await q.CountAsync();
+            var orders = await q
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize)
                 .ToListAsync();
 
-            return Ok(orders.Select(ApiMapper.ToDto));
+            return Ok(new PagedResult<OrderDto>
+            {
+                Items = orders.Select(ApiMapper.ToDto).ToList(),
+                Page = query.Page,
+                PageSize = query.PageSize,
+                TotalCount = total,
+                TotalPages = (int)Math.Ceiling(total / (double)query.PageSize)
+            });
         }
 
         /// <summary>Get order by id with line items. Requires X-Api-Key.</summary>
@@ -76,6 +90,12 @@ namespace Shop.Controllers.Api
             if (unavailable.Count > 0)
                 return BadRequest(new { error = "Some products are unavailable.", unavailableProductIds = unavailable });
 
+            // Merge duplicate product lines from the request into one row each.
+            var lines = dto.Items
+                .GroupBy(i => i.ProductId)
+                .Select(g => new { ProductId = g.Key, Quantity = g.Sum(x => x.Quantity) })
+                .ToList();
+
             var order = new Order
             {
                 name = dto.Name,
@@ -84,22 +104,18 @@ namespace Shop.Controllers.Api
                 phone = dto.Phone,
                 email = dto.Email,
                 orderTime = DateTime.UtcNow,
-                orderDetails = new List<OrderDetail>()
-            };
-
-            foreach (var item in dto.Items)
-            {
-                var product = products[item.ProductId];
-                for (var i = 0; i < item.Quantity; i++)
+                orderDetails = lines.Select(line =>
                 {
-                    order.orderDetails.Add(new OrderDetail
+                    var product = products[line.ProductId];
+                    return new OrderDetail
                     {
                         PainterID = product.id,
                         price = product.price,
+                        quantity = line.Quantity,
                         painter = product
-                    });
-                }
-            }
+                    };
+                }).ToList()
+            };
 
             _db.Order.Add(order);
             await _db.SaveChangesAsync();

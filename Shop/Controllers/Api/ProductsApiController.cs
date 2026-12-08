@@ -6,8 +6,8 @@ using Shop.Api.Mapping;
 using Shop.Api.Security;
 using Shop.Data;
 using Shop.Data.Models;
+using Shop.Data.Sqlite;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -37,19 +37,22 @@ namespace Shop.Controllers.Api
 
             if (!string.IsNullOrWhiteSpace(query.Search))
             {
-                // SQLite lower() is ASCII-only — Cyrillic search must be culture-aware on the client.
-                var s = query.Search.Trim();
-                var matchedIds = (await _db.Painter
-                        .Select(p => new { p.id, p.name, p.shortDesc, p.longDesc })
-                        .ToListAsync())
-                    .Where(p =>
-                        (p.name?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                        (p.shortDesc?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                        (p.longDesc?.Contains(s, StringComparison.OrdinalIgnoreCase) ?? false))
-                    .Select(p => p.id)
-                    .ToHashSet();
-
-                q = q.Where(p => matchedIds.Contains(p.id));
+                var s = query.Search.Trim().ToLowerInvariant();
+                if (_db.Database.IsSqlite())
+                {
+                    // DB-side unicode-aware lower via custom SQLite function lower_u.
+                    q = q.Where(p =>
+                        SqliteFunctions.LowerU(p.name).Contains(s) ||
+                        (p.shortDesc != null && SqliteFunctions.LowerU(p.shortDesc).Contains(s)) ||
+                        (p.longDesc != null && SqliteFunctions.LowerU(p.longDesc).Contains(s)));
+                }
+                else
+                {
+                    q = q.Where(p =>
+                        p.name.ToLower().Contains(s) ||
+                        (p.shortDesc != null && p.shortDesc.ToLower().Contains(s)) ||
+                        (p.longDesc != null && p.longDesc.ToLower().Contains(s)));
+                }
             }
 
             if (query.CategoryId.HasValue)
